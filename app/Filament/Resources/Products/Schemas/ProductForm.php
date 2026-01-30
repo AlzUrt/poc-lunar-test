@@ -33,6 +33,21 @@ class ProductForm
                         TextInput::make('brand'),
                     ]),
 
+                Section::make('Collections')
+                    ->schema([
+                        Select::make('collections')
+                            ->label('Collections')
+                            ->relationship(
+                                name: 'collections',
+                                titleAttribute: 'id',
+                                modifyQueryUsing: fn ($query) => $query->with('group'),
+                            )
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->attribute_data['name'] ?? "Collection #{$record->id}")
+                            ->multiple()
+                            ->preload()
+                            ->searchable(),
+                    ]),
+
                 Section::make('Attributs')
                     ->schema(fn (Get $get): array => static::getAttributeFields($get('product_type_id')))
                     ->visible(fn (Get $get): bool => static::hasAttributes($get('product_type_id'))),

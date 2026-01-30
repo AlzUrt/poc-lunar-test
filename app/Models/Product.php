@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -61,7 +61,7 @@ class Product extends Model
         );
     }
 
-    public function mappedAttributes(): Collection
+    public function mappedAttributes(): EloquentCollection
     {
         return $this->productType->mappedAttributes;
     }
@@ -74,8 +74,8 @@ class Product extends Model
     public function collections(): BelongsToMany
     {
         return $this->belongsToMany(
-            Collection::class,
-            config('lunar.database.table_prefix').'collection_product'
+            \App\Models\Collection::class,
+            'collection_product'
         )->withPivot(['position'])->orderByPivot('position')->withTimestamps();
     }
 
