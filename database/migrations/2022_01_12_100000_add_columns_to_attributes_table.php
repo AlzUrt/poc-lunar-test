@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('attributes', function (Blueprint $table) {
+            $table->boolean('searchable')->after('system')->default(true)->index();
+            $table->boolean('filterable')->after('system')->default(false)->index();
+            $table->string('validation_rules')->after('system')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('attributes', function (Blueprint $table) {
+            $table->dropIndex(['searchable']);
+            $table->dropIndex(['filterable']);
+            $table->dropColumn(['searchable', 'filterable', 'validation_rules']);
+        });
+    }
+};
