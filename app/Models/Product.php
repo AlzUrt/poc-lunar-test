@@ -34,6 +34,24 @@ class Product extends Model
     ];
 
     /**
+     * Default attribute values.
+     *
+     * @var array
+     */
+    protected $attributes = [
+        'attribute_data' => '{}',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'attribute_data' => 'array',
+    ];
+
+    /**
      * Record's title
      */
     protected function recordTitle(): Attribute

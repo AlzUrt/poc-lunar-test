@@ -17,8 +17,6 @@ class ProductForm
                     ->required(),
                 TextInput::make('status')
                     ->required(),
-                TextInput::make('attribute_data')
-                    ->required(),
                 TextInput::make('brand'),
             ]);
     }
