@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Kalnoy\Nestedset\QueryBuilder;
+
+
+class Collection extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+
+    public function getScopeAttributes()
+    {
+        return ['collection_group_id'];
+    }
+
+    /**
+     * Return the group relationship.
+     */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(CollectionGroup::class, 'collection_group_id');
+    }
+
+    public function scopeInGroup(Builder $builder, int $id): Builder
+    {
+        return $builder->where('collection_group_id', $id);
+    }
+
+    /**
+     * Return the products relationship.
+     */
+    public function products(): BelongsToMany
+    {
+        
+
+        return $this->belongsToMany(
+            Product::class,
+            "collection_product"
+        )->withPivot([
+            'position',
+        ])->withTimestamps()->orderByPivot('position');
+    }
+
+    /**
+     * Get the translated name of ancestor collections.
+     */
+    public function getBreadcrumbAttribute(): \Illuminate\Support\Collection
+    {
+        return $this->ancestors->map(function ($ancestor) {
+            return $ancestor->translateAttribute('name');
+        });
+    }
+
+
+    public function newEloquentBuilder($query): QueryBuilder
+    {
+        return new QueryBuilder($query);
+    }
+
+    public function getThumbnailImage(): string
+    {
+        return $this->thumbnail?->getUrl('small') ?? '';
+    }
+}
