@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Attribute;
+use App\Models\Collection;
 use App\Models\ProductType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -45,12 +46,17 @@ class ProductForm
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->attribute_data['name'] ?? "Collection #{$record->id}")
                             ->multiple()
                             ->preload()
-                            ->searchable(),
+                            ->searchable()
+                            ->live(),
                     ]),
 
-                Section::make('Attributs')
+                Section::make('Attributs du type de produit')
                     ->schema(fn (Get $get): array => static::getAttributeFields($get('product_type_id')))
                     ->visible(fn (Get $get): bool => static::hasAttributes($get('product_type_id'))),
+
+                Section::make('Attributs des collections')
+                    ->schema(fn (Get $get): array => static::getCollectionAttributeFields($get('collections')))
+                    ->visible(fn (Get $get): bool => static::hasCollectionAttributes($get('collections'))),
             ]);
     }
 
@@ -63,6 +69,72 @@ class ProductForm
         $productType = ProductType::find($productTypeId);
 
         return $productType && $productType->mappedAttributes()->count() > 0;
+    }
+
+    protected static function hasCollectionAttributes(mixed $collectionIds): bool
+    {
+        if (empty($collectionIds)) {
+            return false;
+        }
+
+        $ids = is_array($collectionIds) ? $collectionIds : [$collectionIds];
+
+        return Collection::whereIn('id', $ids)
+            ->whereHas('mappedAttributes')
+            ->exists();
+    }
+
+    protected static function getCollectionAttributeFields(mixed $collectionIds): array
+    {
+        if (empty($collectionIds)) {
+            return [];
+        }
+
+        $ids = is_array($collectionIds) ? $collectionIds : [$collectionIds];
+
+        $collections = Collection::whereIn('id', $ids)
+            ->with(['mappedAttributes.attributeGroup'])
+            ->get();
+
+        if ($collections->isEmpty()) {
+            return [];
+        }
+
+        $fields = [];
+
+        foreach ($collections as $collection) {
+            $attributes = $collection->mappedAttributes;
+
+            if ($attributes->isEmpty()) {
+                continue;
+            }
+
+            $collectionName = $collection->attribute_data['name'] ?? "Collection #{$collection->id}";
+
+            // Grouper les attributs par groupe
+            $groupedAttributes = $attributes->groupBy(function (Attribute $attribute) {
+                return $attribute->attributeGroup?->name['default'] ?? 'Autres';
+            });
+
+            foreach ($groupedAttributes as $groupName => $groupAttributes) {
+                $groupFields = [];
+
+                foreach ($groupAttributes as $attribute) {
+                    $field = static::createFieldForAttribute($attribute);
+                    if ($field) {
+                        $groupFields[] = $field;
+                    }
+                }
+
+                if (! empty($groupFields)) {
+                    $fields[] = Fieldset::make("{$collectionName} - {$groupName}")
+                        ->schema($groupFields)
+                        ->columns(2);
+                }
+            }
+        }
+
+        return $fields;
     }
 
     protected static function getAttributeFields(?int $productTypeId): array
