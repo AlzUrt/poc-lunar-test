@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kalnoy\Nestedset\NodeTrait;
 use Kalnoy\Nestedset\QueryBuilder;
@@ -77,5 +78,17 @@ class Collection extends Model
     public function getThumbnailImage(): string
     {
         return $this->thumbnail?->getUrl('small') ?? '';
+    }
+
+    /**
+     * Return the mapped attributes relationship.
+     */
+    public function mappedAttributes(): MorphToMany
+    {
+        return $this->morphToMany(
+            Attribute::class,
+            'attributable',
+            'attributables'
+        )->withTimestamps();
     }
 }

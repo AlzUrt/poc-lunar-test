@@ -44,6 +44,14 @@
                     {{ $collection->type }}
                 </x-filament::badge>
             @endif
+            @php
+                $attributesCount = $collection->mappedAttributes()->count();
+            @endphp
+            @if($attributesCount > 0)
+                <x-filament::badge color="warning" size="sm" icon="heroicon-o-tag">
+                    {{ $attributesCount }} {{ Str::plural('attribut', $attributesCount) }}
+                </x-filament::badge>
+            @endif
         </div>
 
         {{-- Actions --}}
@@ -80,6 +88,15 @@
             >
                 <x-filament::icon icon="heroicon-o-pencil-square" class="h-4 w-4" />
             </button>
+
+            {{-- Attributes --}}
+            <a 
+                href="{{ \App\Filament\Resources\CollectionGroups\CollectionGroupResource::getUrl('collection-attributes', ['record' => $collection->collection_group_id, 'collectionId' => $collection->id]) }}"
+                class="p-1.5 text-gray-400 hover:text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-900/50 rounded-lg transition-colors"
+                title="Gérer les attributs"
+            >
+                <x-filament::icon icon="heroicon-o-tag" class="h-4 w-4" />
+            </a>
 
             {{-- Delete --}}
             <button 
