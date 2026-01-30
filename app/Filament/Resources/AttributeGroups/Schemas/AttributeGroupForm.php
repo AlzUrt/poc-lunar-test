@@ -13,7 +13,8 @@ class AttributeGroupForm
             ->components([
                 TextInput::make('attributable_type')
                     ->required(),
-                TextInput::make('name')
+                TextInput::make('name.fr')
+                    ->label('Nom')
                     ->required(),
                 TextInput::make('handle')
                     ->required(),

@@ -26,7 +26,7 @@
                 </x-filament::badge>
                 
                 <span class="text-base font-semibold">
-                    {{ $attribute->name['default'] ?? $attribute->name ?? 'Sans nom' }}
+                    {{ $attribute->name['fr'] ?? $attribute->name['en'] ?? 'Sans nom' }}
                 </span>
                 
                 <code class="text-xs font-mono px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
@@ -110,8 +110,8 @@
             <div>
                 <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Description</p>
                 <p class="mt-1 text-sm text-gray-900 dark:text-white">
-                    @if($attribute->description && ($attribute->description['default'] ?? null))
-                        {{ Str::limit($attribute->description['default'], 50) }}
+                    @if($attribute->description && ($attribute->description['fr'] ?? $attribute->description['en'] ?? null))
+                        {{ Str::limit($attribute->description['fr'] ?? $attribute->description['en'], 50) }}
                     @else
                         <span class="text-gray-400 italic">—</span>
                     @endif

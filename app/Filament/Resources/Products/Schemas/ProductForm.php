@@ -113,7 +113,7 @@ class ProductForm
 
             // Grouper les attributs par groupe
             $groupedAttributes = $attributes->groupBy(function (Attribute $attribute) {
-                return $attribute->attributeGroup?->name['default'] ?? 'Autres';
+                return $attribute->attributeGroup?->name['fr'] ?? $attribute->attributeGroup?->name['en'] ?? 'Sans groupe';
             });
 
             foreach ($groupedAttributes as $groupName => $groupAttributes) {
@@ -127,7 +127,7 @@ class ProductForm
                 }
 
                 if (! empty($groupFields)) {
-                    $fields[] = Fieldset::make("{$collectionName} - {$groupName}")
+                    $fields[] = Fieldset::make($collectionName)
                         ->schema($groupFields)
                         ->columns(2);
                 }
@@ -161,7 +161,7 @@ class ProductForm
 
         // Grouper les attributs par groupe
         $groupedAttributes = $attributes->groupBy(function (Attribute $attribute) {
-            return $attribute->attributeGroup?->name['default'] ?? 'Autres';
+            return $attribute->attributeGroup?->name['fr'] ?? $attribute->attributeGroup?->name['en'] ?? 'Sans groupe';
         });
 
         $fields = [];
@@ -188,8 +188,35 @@ class ProductForm
 
     protected static function createFieldForAttribute(Attribute $attribute): ?Field
     {
+        $label = $attribute->name['fr'] ?? $attribute->name['en'] ?? $attribute->handle;
+        
+        // Gérer les types Lunar TranslatedText
+        if (str_contains($attribute->type, 'TranslatedText')) {
+            $fieldName = "attribute_data.{$attribute->handle}.value.fr";
+            
+            $isRichtext = $attribute->configuration['richtext'] ?? false;
+            
+            if ($isRichtext) {
+                $field = RichEditor::make($fieldName)
+                    ->label($label)
+                    ->required($attribute->required)
+                    ->columnSpanFull();
+            } else {
+                $field = TextInput::make($fieldName)
+                    ->label($label)
+                    ->required($attribute->required)
+                    ->default($attribute->default_value);
+            }
+            
+            $description = $attribute->description['fr'] ?? $attribute->description['en'] ?? null;
+            if ($description) {
+                $field->helperText($description);
+            }
+            
+            return $field;
+        }
+        
         $fieldName = "attribute_data.{$attribute->handle}";
-        $label = $attribute->name['default'] ?? $attribute->handle;
 
         $field = match ($attribute->type) {
             'text' => TextInput::make($fieldName)
@@ -236,7 +263,7 @@ class ProductForm
         };
 
         // Ajouter la description si présente
-        $description = $attribute->description['default'] ?? null;
+        $description = $attribute->description['fr'] ?? $attribute->description['en'] ?? null;
         if ($description) {
             $field->helperText($description);
         }

@@ -36,14 +36,16 @@ class ManageAttributes extends Page implements HasForms
 
     public function getTitle(): string|Htmlable
     {
-        return __('Gérer les attributs - :name', ['name' => $this->record->name]);
+        $name = $this->record->name['fr'] ?? $this->record->name['en'] ?? 'Sans nom';
+        return __('Gérer les attributs - :name', ['name' => $name]);
     }
 
     public function getBreadcrumbs(): array
     {
+        $name = $this->record->name['fr'] ?? $this->record->name['en'] ?? 'Sans nom';
         return [
-            AttributeGroupResource::getUrl() => 'Attribute Groups',
-            AttributeGroupResource::getUrl('edit', ['record' => $this->record]) => $this->record->name,
+            AttributeGroupResource::getUrl() => 'Groupes d\'attributs',
+            AttributeGroupResource::getUrl('edit', ['record' => $this->record]) => $name,
             'Gérer les attributs',
         ];
     }
@@ -63,8 +65,8 @@ class ManageAttributes extends Page implements HasForms
                     Attribute::create([
                         'attribute_group_id' => $record->id,
                         'attribute_type' => $record->attributable_type,
-                        'name' => ['default' => $data['name']],
-                        'description' => ['default' => $data['description'] ?? ''],
+                        'name' => ['fr' => $data['name'], 'en' => $data['name']],
+                        'description' => ['fr' => $data['description'] ?? '', 'en' => $data['description'] ?? ''],
                         'handle' => $data['handle'],
                         'type' => $data['type'],
                         'section' => $data['section'],
@@ -158,9 +160,9 @@ class ManageAttributes extends Page implements HasForms
             ->fillForm(function (array $arguments): array {
                 $attribute = Attribute::findOrFail($arguments['attributeId']);
                 return [
-                    'name' => $attribute->name['default'] ?? '',
+                    'name' => $attribute->name['fr'] ?? $attribute->name['en'] ?? '',
                     'handle' => $attribute->handle,
-                    'description' => $attribute->description['default'] ?? '',
+                    'description' => $attribute->description['fr'] ?? $attribute->description['en'] ?? '',
                     'type' => $attribute->type,
                     'section' => $attribute->section,
                     'default_value' => $attribute->default_value,
@@ -175,8 +177,8 @@ class ManageAttributes extends Page implements HasForms
                 $attribute = Attribute::findOrFail($arguments['attributeId']);
                 
                 $attribute->update([
-                    'name' => ['default' => $data['name']],
-                    'description' => ['default' => $data['description'] ?? ''],
+                    'name' => ['fr' => $data['name'], 'en' => $data['name']],
+                    'description' => ['fr' => $data['description'] ?? '', 'en' => $data['description'] ?? ''],
                     'handle' => $data['handle'],
                     'type' => $data['type'],
                     'section' => $data['section'],

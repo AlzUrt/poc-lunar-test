@@ -73,11 +73,12 @@ class ManageCollectionAttributes extends Page implements HasForms
                         ->multiple()
                         ->options(function () {
                             return Attribute::query()
+                                ->with('attributeGroup')
                                 ->whereNotIn('id', $this->collection->mappedAttributes()->pluck('attributes.id'))
                                 ->get()
                                 ->mapWithKeys(function (Attribute $attribute) {
-                                    $groupName = $attribute->attributeGroup?->name['default'] ?? 'Sans groupe';
-                                    $attrName = $attribute->name['default'] ?? $attribute->handle;
+                                    $groupName = $attribute->attributeGroup?->name['fr'] ?? $attribute->attributeGroup?->name['en'] ?? 'Sans groupe';
+                                    $attrName = $attribute->name['fr'] ?? $attribute->name['en'] ?? $attribute->handle;
                                     return [$attribute->id => "{$groupName} → {$attrName}"];
                                 });
                         })
@@ -105,7 +106,7 @@ class ManageCollectionAttributes extends Page implements HasForms
             ->get();
 
         return $attributes->groupBy(function (Attribute $attribute) {
-            return $attribute->attributeGroup?->name['default'] ?? 'Sans groupe';
+            return $attribute->attributeGroup?->name['fr'] ?? $attribute->attributeGroup?->name['en'] ?? 'Sans groupe';
         });
     }
 

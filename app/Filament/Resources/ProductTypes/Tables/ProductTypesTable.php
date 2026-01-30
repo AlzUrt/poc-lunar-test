@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\ProductTypes\Tables;
 
+use App\Filament\Resources\ProductTypes\ProductTypeResource;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -29,6 +31,10 @@ class ProductTypesTable
                 //
             ])
             ->recordActions([
+                Action::make('manage_attributes')
+                    ->label('Gérer les attributs')
+                    ->icon('heroicon-o-tag')
+                    ->url(fn ($record) => ProductTypeResource::getUrl('attributes', ['record' => $record])),
                 EditAction::make(),
             ])
             ->toolbarActions([

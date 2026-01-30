@@ -18,6 +18,7 @@ class AttributeGroupsTable
             ->columns([
                 TextColumn::make('name')
                     ->label('Nom')
+                    ->formatStateUsing(fn ($state) => $state['fr'] ?? $state['en'] ?? $state)
                     ->searchable(),
                 TextColumn::make('attributable_type')
                     ->label('Type')
