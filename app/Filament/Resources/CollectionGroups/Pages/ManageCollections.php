@@ -112,4 +112,94 @@ class ManageCollections extends Page implements HasForms
             ->success()
             ->send();
     }
+
+    public function editCollection(int $collectionId): void
+    {
+        $this->mountAction('editCollectionAction', [
+            'collectionId' => $collectionId,
+        ]);
+    }
+
+    public function editCollectionAction(): Action
+    {
+        return Action::make('editCollectionAction')
+            ->label('Modifier la collection')
+            ->form(fn (array $arguments) => [
+                TextInput::make('name')
+                    ->label('Nom')
+                    ->required(),
+                Select::make('parent_id')
+                    ->label('Collection parente')
+                    ->options($this->getCollectionOptionsExcept($arguments['collectionId'] ?? 0))
+                    ->placeholder('Aucune (racine)')
+                    ->searchable(),
+            ])
+            ->fillForm(function (array $arguments): array {
+                $collection = Collection::findOrFail($arguments['collectionId']);
+                return [
+                    'name' => $collection->attribute_data['name'] ?? '',
+                    'parent_id' => $collection->parent_id,
+                ];
+            })
+            ->action(function (array $data, array $arguments): void {
+                $collection = Collection::findOrFail($arguments['collectionId']);
+
+                $collection->attribute_data = array_merge(
+                    $collection->attribute_data ?? [],
+                    ['name' => $data['name']]
+                );
+                $collection->save();
+
+                // Gérer le changement de parent
+                if ($data['parent_id'] != $collection->parent_id) {
+                    if (empty($data['parent_id'])) {
+                        $collection->makeRoot();
+                    } else {
+                        $newParent = Collection::find($data['parent_id']);
+                        $collection->appendToNode($newParent)->save();
+                    }
+                }
+
+                Notification::make()
+                    ->title('Collection modifiée')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    protected function getCollectionOptionsExcept(int $excludeId): array
+    {
+        return Collection::where('collection_group_id', $this->record->id)
+            ->where('id', '!=', $excludeId)
+            ->get()
+            ->filter(fn ($collection) => !$collection->isDescendantOf(Collection::find($excludeId)))
+            ->mapWithKeys(function (Collection $collection) {
+                $prefix = str_repeat('— ', $collection->depth);
+                $name = $collection->attribute_data['name'] ?? 'Sans nom';
+                return [$collection->id => $prefix . $name];
+            })
+            ->toArray();
+    }
+
+    public function moveUp(int $collectionId): void
+    {
+        $collection = Collection::findOrFail($collectionId);
+        $collection->up();
+
+        Notification::make()
+            ->title('Collection déplacée')
+            ->success()
+            ->send();
+    }
+
+    public function moveDown(int $collectionId): void
+    {
+        $collection = Collection::findOrFail($collectionId);
+        $collection->down();
+
+        Notification::make()
+            ->title('Collection déplacée')
+            ->success()
+            ->send();
+    }
 }
