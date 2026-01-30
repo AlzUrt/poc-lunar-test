@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CollectionGroups\Pages;
 
 use App\Filament\Resources\CollectionGroups\CollectionGroupResource;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 

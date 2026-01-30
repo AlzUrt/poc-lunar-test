@@ -5,6 +5,7 @@ namespace App\Filament\Resources\CollectionGroups;
 use App\Filament\Resources\CollectionGroups\Pages\CreateCollectionGroup;
 use App\Filament\Resources\CollectionGroups\Pages\EditCollectionGroup;
 use App\Filament\Resources\CollectionGroups\Pages\ListCollectionGroups;
+use App\Filament\Resources\CollectionGroups\Pages\ManageCollections;
 use App\Filament\Resources\CollectionGroups\Schemas\CollectionGroupForm;
 use App\Filament\Resources\CollectionGroups\Tables\CollectionGroupsTable;
 use App\Models\CollectionGroup;
@@ -43,6 +44,7 @@ class CollectionGroupResource extends Resource
             'index' => ListCollectionGroups::route('/'),
             'create' => CreateCollectionGroup::route('/create'),
             'edit' => EditCollectionGroup::route('/{record}/edit'),
+            'collections' => ManageCollections::route('/{record}/collections'),
         ];
     }
 }

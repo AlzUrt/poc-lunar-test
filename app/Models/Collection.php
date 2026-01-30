@@ -7,14 +7,22 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Kalnoy\Nestedset\NodeTrait;
 use Kalnoy\Nestedset\QueryBuilder;
 
 
 class Collection extends Model
 {
     use HasFactory;
+    use NodeTrait;
+    use SoftDeletes;
 
     protected $guarded = [];
+
+    protected $casts = [
+        'attribute_data' => 'array',
+    ];
 
 
     public function getScopeAttributes()
