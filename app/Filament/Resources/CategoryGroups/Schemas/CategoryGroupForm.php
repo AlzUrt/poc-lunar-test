@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Filament\Resources\CollectionGroups\Schemas;
+namespace App\Filament\Resources\CategoryGroups\Schemas;
 
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
-class CollectionGroupForm
+class CategoryGroupForm
 {
     public static function configure(Schema $schema): Schema
     {

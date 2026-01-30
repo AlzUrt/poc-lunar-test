@@ -2,16 +2,16 @@
 
 namespace Database\Factories;
 
-use App\Models\Collection;
-use App\Models\CollectionGroup;
+use App\Models\Category;
+use App\Models\CategoryGroup;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Collection>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Category>
  */
-class CollectionFactory extends Factory
+class CategoryFactory extends Factory
 {
-    protected $model = Collection::class;
+    protected $model = Category::class;
 
     /**
      * Define the model's default state.
@@ -21,7 +21,7 @@ class CollectionFactory extends Factory
     public function definition(): array
     {
         return [
-            'collection_group_id' => CollectionGroup::factory(),
+            'category_group_id' => CategoryGroup::factory(),
             'type' => 'static',
             'attribute_data' => [
                 'name' => $this->faker->words(2, true),
@@ -32,7 +32,7 @@ class CollectionFactory extends Factory
     }
 
     /**
-     * Indicate that the collection is dynamic.
+     * Indicate that the category is dynamic.
      */
     public function dynamic(): static
     {
@@ -42,13 +42,13 @@ class CollectionFactory extends Factory
     }
 
     /**
-     * Indicate that the collection is a child of another collection.
+     * Indicate that the category is a child of another category.
      */
-    public function childOf(Collection $parent): static
+    public function childOf(Category $parent): static
     {
-        return $this->afterCreating(function (Collection $collection) use ($parent) {
-            // Déplace la collection créée sous le parent en utilisant nestedset
-            $collection->appendToNode($parent)->save();
+        return $this->afterCreating(function (Category $category) use ($parent) {
+            // Déplace la catégorie créée sous le parent en utilisant nestedset
+            $category->appendToNode($parent)->save();
         });
     }
 }

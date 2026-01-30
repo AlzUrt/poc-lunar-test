@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Attribute;
-use App\Models\Collection;
+use App\Models\Category;
 use App\Models\ProductType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -34,16 +34,16 @@ class ProductForm
                         TextInput::make('brand'),
                     ]),
 
-                Section::make('Collections')
+                Section::make('Catégories')
                     ->schema([
-                        Select::make('collections')
-                            ->label('Collections')
+                        Select::make('categories')
+                            ->label('Catégories')
                             ->relationship(
-                                name: 'collections',
+                                name: 'categories',
                                 titleAttribute: 'id',
                                 modifyQueryUsing: fn ($query) => $query->with('group'),
                             )
-                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->attribute_data['name'] ?? "Collection #{$record->id}")
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->attribute_data['name'] ?? "Catégorie #{$record->id}")
                             ->multiple()
                             ->preload()
                             ->searchable()
@@ -54,9 +54,9 @@ class ProductForm
                     ->schema(fn (Get $get): array => static::getAttributeFields($get('product_type_id')))
                     ->visible(fn (Get $get): bool => static::hasAttributes($get('product_type_id'))),
 
-                Section::make('Attributs des collections')
-                    ->schema(fn (Get $get): array => static::getCollectionAttributeFields($get('collections')))
-                    ->visible(fn (Get $get): bool => static::hasCollectionAttributes($get('collections'))),
+                Section::make('Attributs des catégories')
+                    ->schema(fn (Get $get): array => static::getCategoryAttributeFields($get('categories')))
+                    ->visible(fn (Get $get): bool => static::hasCategoryAttributes($get('categories'))),
             ]);
     }
 
@@ -71,45 +71,45 @@ class ProductForm
         return $productType && $productType->mappedAttributes()->count() > 0;
     }
 
-    protected static function hasCollectionAttributes(mixed $collectionIds): bool
+    protected static function hasCategoryAttributes(mixed $categoryIds): bool
     {
-        if (empty($collectionIds)) {
+        if (empty($categoryIds)) {
             return false;
         }
 
-        $ids = is_array($collectionIds) ? $collectionIds : [$collectionIds];
+        $ids = is_array($categoryIds) ? $categoryIds : [$categoryIds];
 
-        return Collection::whereIn('id', $ids)
+        return Category::whereIn('id', $ids)
             ->whereHas('mappedAttributes')
             ->exists();
     }
 
-    protected static function getCollectionAttributeFields(mixed $collectionIds): array
+    protected static function getCategoryAttributeFields(mixed $categoryIds): array
     {
-        if (empty($collectionIds)) {
+        if (empty($categoryIds)) {
             return [];
         }
 
-        $ids = is_array($collectionIds) ? $collectionIds : [$collectionIds];
+        $ids = is_array($categoryIds) ? $categoryIds : [$categoryIds];
 
-        $collections = Collection::whereIn('id', $ids)
+        $categories = Category::whereIn('id', $ids)
             ->with(['mappedAttributes.attributeGroup'])
             ->get();
 
-        if ($collections->isEmpty()) {
+        if ($categories->isEmpty()) {
             return [];
         }
 
         $fields = [];
 
-        foreach ($collections as $collection) {
-            $attributes = $collection->mappedAttributes;
+        foreach ($categories as $category) {
+            $attributes = $category->mappedAttributes;
 
             if ($attributes->isEmpty()) {
                 continue;
             }
 
-            $collectionName = $collection->attribute_data['name'] ?? "Collection #{$collection->id}";
+            $categoryName = $category->attribute_data['name'] ?? "Catégorie #{$category->id}";
 
             // Grouper les attributs par groupe
             $groupedAttributes = $attributes->groupBy(function (Attribute $attribute) {
@@ -127,7 +127,7 @@ class ProductForm
                 }
 
                 if (! empty($groupFields)) {
-                    $fields[] = Fieldset::make($collectionName)
+                    $fields[] = Fieldset::make($categoryName)
                         ->schema($groupFields)
                         ->columns(2);
                 }

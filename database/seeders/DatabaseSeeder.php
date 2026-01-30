@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             AttributeSeeder::class,
             ProductTypeSeeder::class,
             ProductSeeder::class,
-            CollectionGroupSeeder::class,
+            CategoryGroupSeeder::class,
         ]);
     }
 }

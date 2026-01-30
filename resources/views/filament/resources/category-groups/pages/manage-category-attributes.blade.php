@@ -2,19 +2,19 @@
     @php
         $attributesByGroup = $this->getAttributesByGroup();
         $totalCount = $attributesByGroup->flatten()->count();
-        $collectionName = $this->collection->attribute_data['name'] ?? 'Sans nom';
+        $categoryName = $this->category->attribute_data['name'] ?? 'Sans nom';
     @endphp
 
     <x-filament::section>
         <x-slot name="heading">
             <div class="flex items-center gap-3">
                 <x-filament::icon icon="heroicon-o-tag" class="h-5 w-5 text-gray-400" />
-                Attributs associés à "{{ $collectionName }}"
+                Attributs associés à "{{ $categoryName }}"
             </div>
         </x-slot>
 
         <x-slot name="description">
-            Gérez les attributs associés à cette collection. Ces attributs permettent de définir les caractéristiques des éléments de cette collection.
+            Gérez les attributs associés à cette catégorie. Ces attributs permettent de définir les caractéristiques des éléments de cette catégorie.
         </x-slot>
 
         <x-slot name="headerEnd">
@@ -28,7 +28,7 @@
                 <x-filament::icon icon="heroicon-o-tag" class="mx-auto h-12 w-12 text-gray-400" />
                 <h3 class="mt-4 text-base font-semibold text-gray-900 dark:text-white">Aucun attribut associé</h3>
                 <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
-                    Cette collection n'a pas encore d'attributs associés. Cliquez sur "Associer des attributs" pour en ajouter.
+                    Cette catégorie n'a pas encore d'attributs associés. Cliquez sur "Associer des attributs" pour en ajouter.
                 </p>
             </div>
         @else

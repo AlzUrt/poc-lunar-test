@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Filament\Resources\CollectionGroups\Pages;
+namespace App\Filament\Resources\CategoryGroups\Pages;
 
-use App\Filament\Resources\CollectionGroups\CollectionGroupResource;
+use App\Filament\Resources\CategoryGroups\CategoryGroupResource;
 use App\Models\Attribute;
-use App\Models\Collection;
+use App\Models\Category;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -15,42 +15,42 @@ use Filament\Resources\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection as SupportCollection;
 
-class ManageCollectionAttributes extends Page implements HasForms
+class ManageCategoryAttributes extends Page implements HasForms
 {
     use InteractsWithForms;
     use InteractsWithRecord;
 
-    protected static string $resource = CollectionGroupResource::class;
+    protected static string $resource = CategoryGroupResource::class;
 
-    public Collection $collection;
+    public Category $category;
 
     public function getView(): string
     {
-        return 'filament.resources.collection-groups.pages.manage-collection-attributes';
+        return 'filament.resources.category-groups.pages.manage-category-attributes';
     }
 
-    public function mount(int|string $record, int|string $collectionId): void
+    public function mount(int|string $record, int|string $categoryId): void
     {
         $this->record = $this->resolveRecord($record);
-        $this->collection = Collection::findOrFail($collectionId);
+        $this->category = Category::findOrFail($categoryId);
     }
 
     public function getTitle(): string|Htmlable
     {
-        $name = $this->collection->attribute_data['name'] ?? 'Sans nom';
+        $name = $this->category->attribute_data['name'] ?? 'Sans nom';
         return __('Gérer les attributs - :name', ['name' => $name]);
     }
 
     public function getBreadcrumbs(): array
     {
-        $collectionGroup = $this->collection->group;
-        $collectionName = $this->collection->attribute_data['name'] ?? 'Sans nom';
+        $categoryGroup = $this->category->group;
+        $categoryName = $this->category->attribute_data['name'] ?? 'Sans nom';
 
         return [
-            CollectionGroupResource::getUrl() => 'Collection Groups',
-            CollectionGroupResource::getUrl('edit', ['record' => $collectionGroup]) => $collectionGroup->name,
-            CollectionGroupResource::getUrl('collections', ['record' => $collectionGroup]) => 'Collections',
-            $collectionName,
+            CategoryGroupResource::getUrl() => 'Category Groups',
+            CategoryGroupResource::getUrl('edit', ['record' => $categoryGroup]) => $categoryGroup->name,
+            CategoryGroupResource::getUrl('categories', ['record' => $categoryGroup]) => 'Catégories',
+            $categoryName,
             'Gérer les attributs',
         ];
     }
@@ -59,10 +59,10 @@ class ManageCollectionAttributes extends Page implements HasForms
     {
         return [
             Action::make('back')
-                ->label('Retour aux collections')
+                ->label('Retour aux catégories')
                 ->icon('heroicon-o-arrow-left')
                 ->color('gray')
-                ->url(CollectionGroupResource::getUrl('collections', ['record' => $this->collection->collection_group_id])),
+                ->url(CategoryGroupResource::getUrl('categories', ['record' => $this->category->category_group_id])),
 
             Action::make('attach')
                 ->label('Associer des attributs')
@@ -74,7 +74,7 @@ class ManageCollectionAttributes extends Page implements HasForms
                         ->options(function () {
                             return Attribute::query()
                                 ->with('attributeGroup')
-                                ->whereNotIn('id', $this->collection->mappedAttributes()->pluck('attributes.id'))
+                                ->whereNotIn('id', $this->category->mappedAttributes()->pluck('attributes.id'))
                                 ->get()
                                 ->mapWithKeys(function (Attribute $attribute) {
                                     $groupName = $attribute->attributeGroup?->name['fr'] ?? $attribute->attributeGroup?->name['en'] ?? 'Sans groupe';
@@ -87,7 +87,7 @@ class ManageCollectionAttributes extends Page implements HasForms
                         ->required(),
                 ])
                 ->action(function (array $data): void {
-                    $this->collection->mappedAttributes()->attach($data['attribute_ids']);
+                    $this->category->mappedAttributes()->attach($data['attribute_ids']);
 
                     Notification::make()
                         ->title('Attributs associés')
@@ -99,7 +99,7 @@ class ManageCollectionAttributes extends Page implements HasForms
 
     public function getAttributesByGroup(): SupportCollection
     {
-        $attributes = $this->collection->mappedAttributes()
+        $attributes = $this->category->mappedAttributes()
             ->with('attributeGroup')
             ->orderBy('attribute_group_id')
             ->orderBy('position')
@@ -112,7 +112,7 @@ class ManageCollectionAttributes extends Page implements HasForms
 
     public function detachAttribute(int $attributeId): void
     {
-        $this->collection->mappedAttributes()->detach($attributeId);
+        $this->category->mappedAttributes()->detach($attributeId);
 
         Notification::make()
             ->title('Attribut dissocié')

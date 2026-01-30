@@ -2,15 +2,15 @@
 
 namespace Database\Factories;
 
-use App\Models\CollectionGroup;
+use App\Models\CategoryGroup;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\CollectionGroup>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\CategoryGroup>
  */
-class CollectionGroupFactory extends Factory
+class CategoryGroupFactory extends Factory
 {
-    protected $model = CollectionGroup::class;
+    protected $model = CategoryGroup::class;
 
     /**
      * Define the model's default state.

@@ -2,16 +2,16 @@
 
 namespace Database\Seeders;
 
-use App\Models\CollectionGroup;
+use App\Models\CategoryGroup;
 use Illuminate\Database\Seeder;
 
-class CollectionGroupSeeder extends Seeder
+class CategoryGroupSeeder extends Seeder
 {
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        CollectionGroup::factory()->count(2)->create();
+        CategoryGroup::factory()->count(2)->create();
     }
 }

@@ -1,12 +1,12 @@
 @php
-    $hasChildren = $collection->children->isNotEmpty();
-    $name = $collection->attribute_data['name'] ?? 'Sans nom';
-    $childrenCount = $collection->children->count();
+    $hasChildren = $category->children->isNotEmpty();
+    $name = $category->attribute_data['name'] ?? 'Sans nom';
+    $childrenCount = $category->children->count();
 @endphp
 
 <div 
-    class="collection-tree-item"
-    wire:key="collection-{{ $collection->id }}"
+    class="category-tree-item"
+    wire:key="category-{{ $category->id }}"
 >
     <div 
         class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-primary-300 dark:hover:border-primary-600 hover:shadow-md group transition-all duration-200"
@@ -25,27 +25,27 @@
             @endif
         </div>
 
-        {{-- Collection Name --}}
+        {{-- Category Name --}}
         <div class="flex-1 min-w-0">
             <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
                 {{ $name }}
             </p>
             @if($hasChildren)
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                    {{ $childrenCount }} {{ Str::plural('sous-collection', $childrenCount) }}
+                    {{ $childrenCount }} {{ Str::plural('sous-catégorie', $childrenCount) }}
                 </p>
             @endif
         </div>
 
         {{-- Badges --}}
         <div class="hidden sm:flex items-center gap-2">
-            @if($collection->type !== 'static')
+            @if($category->type !== 'static')
                 <x-filament::badge color="info" size="sm">
-                    {{ $collection->type }}
+                    {{ $category->type }}
                 </x-filament::badge>
             @endif
             @php
-                $attributesCount = $collection->mappedAttributes()->count();
+                $attributesCount = $category->mappedAttributes()->count();
             @endphp
             @if($attributesCount > 0)
                 <x-filament::badge color="warning" size="sm" icon="heroicon-o-tag">
@@ -59,7 +59,7 @@
             {{-- Move Up --}}
             @if(!($isFirst ?? false) || $level > 0)
                 <button 
-                    wire:click="moveUp({{ $collection->id }})"
+                    wire:click="moveUp({{ $category->id }})"
                     class="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/50 rounded-lg transition-colors"
                     title="Monter"
                 >
@@ -70,7 +70,7 @@
             {{-- Move Down --}}
             @if(!($isLast ?? false) || $level > 0)
                 <button 
-                    wire:click="moveDown({{ $collection->id }})"
+                    wire:click="moveDown({{ $category->id }})"
                     class="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/50 rounded-lg transition-colors"
                     title="Descendre"
                 >
@@ -82,7 +82,7 @@
 
             {{-- Edit --}}
             <button 
-                wire:click="editCollection({{ $collection->id }})"
+                wire:click="editCategory({{ $category->id }})"
                 class="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/50 rounded-lg transition-colors"
                 title="Modifier"
             >
@@ -91,7 +91,7 @@
 
             {{-- Attributes --}}
             <a 
-                href="{{ \App\Filament\Resources\CollectionGroups\CollectionGroupResource::getUrl('collection-attributes', ['record' => $collection->collection_group_id, 'collectionId' => $collection->id]) }}"
+                href="{{ \App\Filament\Resources\CategoryGroups\CategoryGroupResource::getUrl('category-attributes', ['record' => $category->category_group_id, 'categoryId' => $category->id]) }}"
                 class="p-1.5 text-gray-400 hover:text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-900/50 rounded-lg transition-colors"
                 title="Gérer les attributs"
             >
@@ -100,8 +100,8 @@
 
             {{-- Delete --}}
             <button 
-                wire:click="deleteCollection({{ $collection->id }})"
-                wire:confirm="Êtes-vous sûr de vouloir supprimer cette collection{{ $hasChildren ? ' et toutes ses sous-collections' : '' }} ?"
+                wire:click="deleteCategory({{ $category->id }})"
+                wire:confirm="Êtes-vous sûr de vouloir supprimer cette catégorie{{ $hasChildren ? ' et toutes ses sous-catégories' : '' }} ?"
                 class="p-1.5 text-gray-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/50 rounded-lg transition-colors"
                 title="Supprimer"
             >
@@ -113,9 +113,9 @@
     {{-- Children --}}
     @if($hasChildren)
         <div class="mt-1 space-y-1">
-            @foreach($collection->children as $child)
-                @include('filament.resources.collection-groups.partials.collection-tree-item', [
-                    'collection' => $child,
+            @foreach($category->children as $child)
+                @include('filament.resources.category-groups.partials.category-tree-item', [
+                    'category' => $child,
                     'level' => $level + 1,
                     'isFirst' => $loop->first,
                     'isLast' => $loop->last,

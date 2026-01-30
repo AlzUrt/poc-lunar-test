@@ -71,11 +71,11 @@ class Product extends Model
         return $this->belongsTo(ProductType::class);
     }
 
-    public function collections(): BelongsToMany
+    public function categories(): BelongsToMany
     {
         return $this->belongsToMany(
-            \App\Models\Collection::class,
-            'collection_product'
+            \App\Models\Category::class,
+            'category_product'
         )->withPivot(['position'])->orderByPivot('position')->withTimestamps();
     }
 

@@ -7,14 +7,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
-class CollectionGroup extends Model
+class CategoryGroup extends Model
 {
     use HasFactory;
 
+    protected $table = 'category_groups';
+
     protected $guarded = [];
 
-    public function collections(): HasMany
+    public function categories(): HasMany
     {
-        return $this->hasMany(Collection::class);
+        return $this->hasMany(Category::class);
     }
 }

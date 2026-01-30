@@ -13,11 +13,13 @@ use Kalnoy\Nestedset\NodeTrait;
 use Kalnoy\Nestedset\QueryBuilder;
 
 
-class Collection extends Model
+class Category extends Model
 {
     use HasFactory;
     use NodeTrait;
     use SoftDeletes;
+
+    protected $table = 'categories';
 
     protected $guarded = [];
 
@@ -28,7 +30,7 @@ class Collection extends Model
 
     public function getScopeAttributes()
     {
-        return ['collection_group_id'];
+        return ['category_group_id'];
     }
 
     /**
@@ -36,12 +38,12 @@ class Collection extends Model
      */
     public function group(): BelongsTo
     {
-        return $this->belongsTo(CollectionGroup::class, 'collection_group_id');
+        return $this->belongsTo(CategoryGroup::class, 'category_group_id');
     }
 
     public function scopeInGroup(Builder $builder, int $id): Builder
     {
-        return $builder->where('collection_group_id', $id);
+        return $builder->where('category_group_id', $id);
     }
 
     /**
@@ -53,14 +55,14 @@ class Collection extends Model
 
         return $this->belongsToMany(
             Product::class,
-            "collection_product"
+            "category_product"
         )->withPivot([
             'position',
         ])->withTimestamps()->orderByPivot('position');
     }
 
     /**
-     * Get the translated name of ancestor collections.
+     * Get the translated name of ancestor categories.
      */
     public function getBreadcrumbAttribute(): \Illuminate\Support\Collection
     {
