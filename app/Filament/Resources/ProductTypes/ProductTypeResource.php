@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ProductTypes;
 use App\Filament\Resources\ProductTypes\Pages\CreateProductType;
 use App\Filament\Resources\ProductTypes\Pages\EditProductType;
 use App\Filament\Resources\ProductTypes\Pages\ListProductTypes;
+use App\Filament\Resources\ProductTypes\Pages\ManageProductTypeAttributes;
 use App\Filament\Resources\ProductTypes\Schemas\ProductTypeForm;
 use App\Filament\Resources\ProductTypes\Tables\ProductTypesTable;
 use App\Models\ProductType;
@@ -43,6 +44,7 @@ class ProductTypeResource extends Resource
             'index' => ListProductTypes::route('/'),
             'create' => CreateProductType::route('/create'),
             'edit' => EditProductType::route('/{record}/edit'),
+            'attributes' => ManageProductTypeAttributes::route('/{record}/attributes'),
         ];
     }
 }
