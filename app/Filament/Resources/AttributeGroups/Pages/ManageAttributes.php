@@ -54,41 +54,7 @@ class ManageAttributes extends Page implements HasForms
             Action::make('create')
                 ->label('Créer un attribut')
                 ->icon('heroicon-o-plus')
-                ->form([
-                    TextInput::make('name')
-                        ->label('Nom')
-                        ->required()
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(function ($state, callable $set) {
-                            $set('handle', Str::slug($state));
-                        }),
-                    TextInput::make('handle')
-                        ->label('Handle')
-                        ->required()
-                        ->unique('attributes', 'handle'),
-                    Select::make('type')
-                        ->label('Type')
-                        ->options([
-                            'text' => 'Texte',
-                            'richtext' => 'Texte riche',
-                            'number' => 'Nombre',
-                            'toggle' => 'Toggle',
-                            'select' => 'Select',
-                            'date' => 'Date',
-                            'datetime' => 'Date et heure',
-                        ])
-                        ->required(),
-                    TextInput::make('section')
-                        ->label('Section')
-                        ->default('main')
-                        ->required(),
-                    Toggle::make('required')
-                        ->label('Requis')
-                        ->default(false),
-                    Toggle::make('system')
-                        ->label('Système')
-                        ->default(false),
-                ])
+                ->form($this->getAttributeFormSchema())
                 ->action(function (array $data): void {
                     $record = $this->getRecord();
                     $maxPosition = Attribute::where('attribute_group_id', $record->id)
@@ -98,11 +64,16 @@ class ManageAttributes extends Page implements HasForms
                         'attribute_group_id' => $record->id,
                         'attribute_type' => $record->attributable_type,
                         'name' => ['default' => $data['name']],
+                        'description' => ['default' => $data['description'] ?? ''],
                         'handle' => $data['handle'],
                         'type' => $data['type'],
                         'section' => $data['section'],
                         'required' => $data['required'] ?? false,
                         'system' => $data['system'] ?? false,
+                        'searchable' => $data['searchable'] ?? true,
+                        'filterable' => $data['filterable'] ?? false,
+                        'validation_rules' => $data['validation_rules'] ?? null,
+                        'default_value' => $data['default_value'] ?? null,
                         'position' => $maxPosition + 1,
                         'configuration' => [],
                     ]);
@@ -113,6 +84,115 @@ class ManageAttributes extends Page implements HasForms
                         ->send();
                 }),
         ];
+    }
+
+    protected function getAttributeFormSchema(): array
+    {
+        return [
+            TextInput::make('name')
+                ->label('Nom')
+                ->required()
+                ->live(onBlur: true)
+                ->afterStateUpdated(function ($state, callable $set) {
+                    $set('handle', Str::slug($state));
+                }),
+            TextInput::make('handle')
+                ->label('Handle')
+                ->required(),
+            \Filament\Forms\Components\Textarea::make('description')
+                ->label('Description')
+                ->rows(2),
+            Select::make('type')
+                ->label('Type')
+                ->options([
+                    'text' => 'Texte',
+                    'richtext' => 'Texte riche',
+                    'number' => 'Nombre',
+                    'toggle' => 'Toggle',
+                    'select' => 'Select',
+                    'date' => 'Date',
+                    'datetime' => 'Date et heure',
+                ])
+                ->required(),
+            TextInput::make('section')
+                ->label('Section')
+                ->default('main')
+                ->required(),
+            TextInput::make('default_value')
+                ->label('Valeur par défaut'),
+            TextInput::make('validation_rules')
+                ->label('Règles de validation')
+                ->placeholder('Ex: max:255|min:3'),
+            \Filament\Schemas\Components\Grid::make(2)
+                ->schema([
+                    Toggle::make('required')
+                        ->label('Requis')
+                        ->default(false),
+                    Toggle::make('system')
+                        ->label('Système')
+                        ->default(false),
+                    Toggle::make('searchable')
+                        ->label('Recherchable')
+                        ->default(true),
+                    Toggle::make('filterable')
+                        ->label('Filtrable')
+                        ->default(false),
+                ]),
+        ];
+    }
+
+    public function editAttribute(int $attributeId): void
+    {
+        $attribute = Attribute::findOrFail($attributeId);
+        
+        $this->mountAction('editAttributeAction', [
+            'attributeId' => $attributeId,
+        ]);
+    }
+
+    public function editAttributeAction(): Action
+    {
+        return Action::make('editAttributeAction')
+            ->label('Modifier l\'attribut')
+            ->form($this->getAttributeFormSchema())
+            ->fillForm(function (array $arguments): array {
+                $attribute = Attribute::findOrFail($arguments['attributeId']);
+                return [
+                    'name' => $attribute->name['default'] ?? '',
+                    'handle' => $attribute->handle,
+                    'description' => $attribute->description['default'] ?? '',
+                    'type' => $attribute->type,
+                    'section' => $attribute->section,
+                    'default_value' => $attribute->default_value,
+                    'validation_rules' => $attribute->validation_rules,
+                    'required' => $attribute->required,
+                    'system' => $attribute->system,
+                    'searchable' => $attribute->searchable ?? true,
+                    'filterable' => $attribute->filterable ?? false,
+                ];
+            })
+            ->action(function (array $data, array $arguments): void {
+                $attribute = Attribute::findOrFail($arguments['attributeId']);
+                
+                $attribute->update([
+                    'name' => ['default' => $data['name']],
+                    'description' => ['default' => $data['description'] ?? ''],
+                    'handle' => $data['handle'],
+                    'type' => $data['type'],
+                    'section' => $data['section'],
+                    'default_value' => $data['default_value'] ?? null,
+                    'validation_rules' => $data['validation_rules'] ?? null,
+                    'required' => $data['required'] ?? false,
+                    'system' => $data['system'] ?? false,
+                    'searchable' => $data['searchable'] ?? true,
+                    'filterable' => $data['filterable'] ?? false,
+                ]);
+
+                Notification::make()
+                    ->title('Attribut modifié')
+                    ->success()
+                    ->send();
+            });
     }
 
     public function getAttributes(): Collection

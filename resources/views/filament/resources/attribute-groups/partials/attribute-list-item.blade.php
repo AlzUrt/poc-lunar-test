@@ -1,95 +1,153 @@
-<div 
-    class="attribute-list-item"
-    wire:key="attribute-{{ $attribute->id }}"
->
-    <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 group transition-colors">
-        {{-- Drag Handle / Position --}}
-        <div class="flex items-center gap-2">
-            <span class="text-xs text-gray-400 font-mono w-6 text-center">{{ $attribute->position }}</span>
-        </div>
+@php
+    use Illuminate\Support\Str;
+    
+    $typeConfig = match($attribute->type) {
+        'text' => ['icon' => 'heroicon-o-document-text', 'color' => 'info', 'label' => 'Texte'],
+        'richtext' => ['icon' => 'heroicon-o-bars-3-bottom-left', 'color' => 'warning', 'label' => 'Texte riche'],
+        'number' => ['icon' => 'heroicon-o-hashtag', 'color' => 'success', 'label' => 'Nombre'],
+        'toggle' => ['icon' => 'heroicon-o-check-circle', 'color' => 'warning', 'label' => 'Toggle'],
+        'select' => ['icon' => 'heroicon-o-chevron-up-down', 'color' => 'primary', 'label' => 'Sélection'],
+        'date' => ['icon' => 'heroicon-o-calendar', 'color' => 'danger', 'label' => 'Date'],
+        'datetime' => ['icon' => 'heroicon-o-calendar-days', 'color' => 'danger', 'label' => 'Date & heure'],
+        default => ['icon' => 'heroicon-o-tag', 'color' => 'gray', 'label' => ucfirst($attribute->type)],
+    };
+@endphp
 
-        {{-- Attribute Icon based on type --}}
-        <div class="flex-shrink-0">
-            @switch($attribute->type)
-                @case('text')
-                    <x-filament::icon icon="heroicon-o-document-text" class="h-5 w-5 text-gray-400" />
-                    @break
-                @case('richtext')
-                    <x-filament::icon icon="heroicon-o-bars-3-bottom-left" class="h-5 w-5 text-gray-400" />
-                    @break
-                @case('number')
-                    <x-filament::icon icon="heroicon-o-hashtag" class="h-5 w-5 text-gray-400" />
-                    @break
-                @case('toggle')
-                    <x-filament::icon icon="heroicon-o-check-circle" class="h-5 w-5 text-gray-400" />
-                    @break
-                @case('select')
-                    <x-filament::icon icon="heroicon-o-chevron-up-down" class="h-5 w-5 text-gray-400" />
-                    @break
-                @case('date')
-                @case('datetime')
-                    <x-filament::icon icon="heroicon-o-calendar" class="h-5 w-5 text-gray-400" />
-                    @break
-                @default
-                    <x-filament::icon icon="heroicon-o-tag" class="h-5 w-5 text-gray-400" />
-            @endswitch
-        </div>
-
-        {{-- Attribute Name --}}
-        <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2">
-                <span class="text-sm font-medium text-gray-900 dark:text-white truncate">
+<div wire:key="attribute-{{ $attribute->id }}">
+    <x-filament::section collapsible>
+        <x-slot name="heading">
+            <div class="fi-section-header-heading flex items-center gap-3">
+                <x-filament::badge color="gray" size="sm">
+                    #{{ $attribute->position }}
+                </x-filament::badge>
+                
+                <x-filament::badge :color="$typeConfig['color']" :icon="$typeConfig['icon']">
+                    {{ $typeConfig['label'] }}
+                </x-filament::badge>
+                
+                <span class="text-base font-semibold">
                     {{ $attribute->name['default'] ?? $attribute->name ?? 'Sans nom' }}
                 </span>
-                @if($attribute->required)
-                    <span class="inline-flex items-center rounded-md bg-red-50 dark:bg-red-900/50 px-2 py-1 text-xs font-medium text-red-700 dark:text-red-300 ring-1 ring-inset ring-red-600/10">
-                        Requis
-                    </span>
-                @endif
-                @if($attribute->system)
-                    <span class="inline-flex items-center rounded-md bg-blue-50 dark:bg-blue-900/50 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/10">
-                        Système
-                    </span>
-                @endif
+                
+                <code class="text-xs font-mono px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+                    {{ $attribute->handle }}
+                </code>
             </div>
-            <div class="flex items-center gap-2 mt-0.5">
-                <span class="text-xs text-gray-500 dark:text-gray-400 font-mono">{{ $attribute->handle }}</span>
-                <span class="text-xs text-gray-400">•</span>
-                <span class="text-xs text-gray-500 dark:text-gray-400 capitalize">{{ $attribute->type }}</span>
-                <span class="text-xs text-gray-400">•</span>
-                <span class="text-xs text-gray-500 dark:text-gray-400">{{ $attribute->section }}</span>
+        </x-slot>
+
+        <x-slot name="headerEnd">
+            <div class="flex items-center gap-1">
+                <x-filament::icon-button 
+                    icon="heroicon-o-chevron-up" 
+                    wire:click="moveUp({{ $attribute->id }})"
+                    label="Monter"
+                    size="sm"
+                />
+                <x-filament::icon-button 
+                    icon="heroicon-o-chevron-down" 
+                    wire:click="moveDown({{ $attribute->id }})"
+                    label="Descendre"
+                    size="sm"
+                />
+                <x-filament::icon-button 
+                    icon="heroicon-o-pencil-square" 
+                    wire:click="editAttribute({{ $attribute->id }})"
+                    label="Modifier"
+                    size="sm"
+                    color="primary"
+                />
+                <x-filament::icon-button 
+                    icon="heroicon-o-trash" 
+                    wire:click="deleteAttribute({{ $attribute->id }})"
+                    wire:confirm="Êtes-vous sûr de vouloir supprimer cet attribut ?"
+                    label="Supprimer"
+                    size="sm"
+                    color="danger"
+                />
+            </div>
+        </x-slot>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {{-- Section --}}
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Section</p>
+                <p class="mt-1">
+                    <x-filament::badge color="gray">
+                        {{ $attribute->section }}
+                    </x-filament::badge>
+                </p>
+            </div>
+
+            {{-- Valeur par défaut --}}
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Valeur par défaut</p>
+                <p class="mt-1 text-sm text-gray-900 dark:text-white">
+                    @if($attribute->default_value)
+                        <code class="text-xs font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800">
+                            {{ Str::limit($attribute->default_value, 30) }}
+                        </code>
+                    @else
+                        <span class="text-gray-400 italic">—</span>
+                    @endif
+                </p>
+            </div>
+
+            {{-- Règles de validation --}}
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Validation</p>
+                <p class="mt-1 text-sm text-gray-900 dark:text-white">
+                    @if($attribute->validation_rules)
+                        <code class="text-xs font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800">
+                            {{ Str::limit($attribute->validation_rules, 30) }}
+                        </code>
+                    @else
+                        <span class="text-gray-400 italic">—</span>
+                    @endif
+                </p>
+            </div>
+
+            {{-- Description --}}
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Description</p>
+                <p class="mt-1 text-sm text-gray-900 dark:text-white">
+                    @if($attribute->description && ($attribute->description['default'] ?? null))
+                        {{ Str::limit($attribute->description['default'], 50) }}
+                    @else
+                        <span class="text-gray-400 italic">—</span>
+                    @endif
+                </p>
             </div>
         </div>
 
-        {{-- Actions --}}
-        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            {{-- Move Up --}}
-            <button 
-                wire:click="moveUp({{ $attribute->id }})"
-                class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
-                title="Monter"
-            >
-                <x-filament::icon icon="heroicon-o-chevron-up" class="h-4 w-4" />
-            </button>
+        {{-- Options --}}
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+            @if($attribute->required)
+                <x-filament::badge color="danger" icon="heroicon-s-exclamation-circle">
+                    Requis
+                </x-filament::badge>
+            @endif
+            
+            @if($attribute->system)
+                <x-filament::badge color="info" icon="heroicon-s-cog-6-tooth">
+                    Système
+                </x-filament::badge>
+            @endif
+            
+            @if($attribute->searchable ?? false)
+                <x-filament::badge color="success" icon="heroicon-s-magnifying-glass">
+                    Recherchable
+                </x-filament::badge>
+            @endif
+            
+            @if($attribute->filterable ?? false)
+                <x-filament::badge color="warning" icon="heroicon-s-funnel">
+                    Filtrable
+                </x-filament::badge>
+            @endif
 
-            {{-- Move Down --}}
-            <button 
-                wire:click="moveDown({{ $attribute->id }})"
-                class="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
-                title="Descendre"
-            >
-                <x-filament::icon icon="heroicon-o-chevron-down" class="h-4 w-4" />
-            </button>
-
-            {{-- Delete --}}
-            <button 
-                wire:click="deleteAttribute({{ $attribute->id }})"
-                wire:confirm="Êtes-vous sûr de vouloir supprimer cet attribut ?"
-                class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/50 rounded-lg"
-                title="Supprimer"
-            >
-                <x-filament::icon icon="heroicon-o-trash" class="h-4 w-4" />
-            </button>
+            @if(!$attribute->required && !$attribute->system && !($attribute->searchable ?? false) && !($attribute->filterable ?? false))
+                <span class="text-sm text-gray-400 italic">Aucune option activée</span>
+            @endif
         </div>
-    </div>
+    </x-filament::section>
 </div>
