@@ -12,6 +12,23 @@ class CategoryGroupSeeder extends Seeder
      */
     public function run(): void
     {
-        CategoryGroup::factory()->count(2)->create();
+        $groups = [
+            [
+                'name' => 'Équipement informatique',
+                'handle' => 'equipement-informatique',
+            ],
+            [
+                'name' => 'Mobilier de bureau',
+                'handle' => 'mobilier-bureau',
+            ],
+            [
+                'name' => 'Fournitures',
+                'handle' => 'fournitures',
+            ],
+        ];
+
+        foreach ($groups as $group) {
+            CategoryGroup::create($group);
+        }
     }
 }

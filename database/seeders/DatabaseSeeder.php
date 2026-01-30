@@ -7,7 +7,8 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    // Note: WithoutModelEvents désactivé car le nestedset (categories) nécessite les events
+    // use WithoutModelEvents;
 
     /**
      * Seed the application's database.
@@ -21,6 +22,7 @@ class DatabaseSeeder extends Seeder
             ProductTypeSeeder::class,
             ProductSeeder::class,
             CategoryGroupSeeder::class,
+            CategorySeeder::class,
         ]);
     }
 }

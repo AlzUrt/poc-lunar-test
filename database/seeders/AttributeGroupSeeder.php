@@ -35,5 +35,13 @@ class AttributeGroupSeeder extends Seeder
             'handle' => 'specifications',
             'position' => 3,
         ]);
+
+        // Groupe "Caractéristiques" pour les catégories (attributs liés aux catégories)
+        AttributeGroup::create([
+            'attributable_type' => 'category',
+            'name' => ['en' => 'Features', 'fr' => 'Caractéristiques'],
+            'handle' => 'features',
+            'position' => 1,
+        ]);
     }
 }

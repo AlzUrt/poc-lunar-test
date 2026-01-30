@@ -41,9 +41,18 @@ class ProductForm
                             ->relationship(
                                 name: 'categories',
                                 titleAttribute: 'id',
-                                modifyQueryUsing: fn ($query) => $query->with('group'),
+                                modifyQueryUsing: fn ($query) => $query->with(['group', 'ancestors']),
                             )
-                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->attribute_data['name'] ?? "Catégorie #{$record->id}")
+                            ->getOptionLabelFromRecordUsing(function ($record) {
+                                $ancestors = $record->ancestors->map(fn ($ancestor) => $ancestor->attribute_data['name'] ?? '')->filter()->toArray();
+                                $currentName = $record->attribute_data['name'] ?? "Catégorie #{$record->id}";
+                                
+                                if (!empty($ancestors)) {
+                                    return implode(' → ', $ancestors) . ' → ' . $currentName;
+                                }
+                                
+                                return $currentName;
+                            })
                             ->multiple()
                             ->preload()
                             ->searchable()
@@ -113,11 +122,14 @@ class ProductForm
 
             // Grouper les attributs par groupe
             $groupedAttributes = $attributes->groupBy(function (Attribute $attribute) {
-                return $attribute->attributeGroup?->name['fr'] ?? $attribute->attributeGroup?->name['en'] ?? 'Sans groupe';
+                return $attribute->attribute_group_id ?? 0;
             });
 
-            foreach ($groupedAttributes as $groupName => $groupAttributes) {
+            foreach ($groupedAttributes as $groupId => $groupAttributes) {
                 $groupFields = [];
+                $groupName = $groupAttributes->first()->attributeGroup?->name['fr'] 
+                    ?? $groupAttributes->first()->attributeGroup?->name['en'] 
+                    ?? 'Sans groupe';
 
                 foreach ($groupAttributes as $attribute) {
                     $field = static::createFieldForAttribute($attribute);
@@ -127,7 +139,7 @@ class ProductForm
                 }
 
                 if (! empty($groupFields)) {
-                    $fields[] = Fieldset::make($categoryName)
+                    $fields[] = Fieldset::make("{$categoryName} → {$groupName}")
                         ->schema($groupFields)
                         ->columns(2);
                 }
