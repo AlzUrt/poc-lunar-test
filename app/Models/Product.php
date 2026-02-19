@@ -82,6 +82,11 @@ class Product extends Model
         );
     }
 
+    public function attributeData(): MorphMany
+    {
+        return $this->attributeValues();
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -94,6 +99,52 @@ class Product extends Model
     public function scopeStatus(Builder $query, string $status): Builder
     {
         return $query->whereStatus($status);
+    }
+
+    /**
+     * Scope to filter products by product type name
+     */
+    public function scopeProductType(Builder $query, string $typeName): Builder
+    {
+        return $query->whereHas('productType', function ($q) use ($typeName) {
+            $q->where('name', $typeName);
+        });
+    }
+
+    /**
+     * Scope to filter products by expired license date
+     */
+    public function scopeExpiredLicenseBefore(Builder $query, string $date): Builder
+    {
+        // On récupère l'ID de l'attribut date_fin_de_licence
+        $attribute = \App\Models\Attribute::where('handle', 'date_fin_de_licence')
+            ->where('attribute_type', 'product')
+            ->first();
+
+        if (!$attribute) {
+            // Si l'attribut n'existe pas, retourner aucun résultat
+            return $query->whereRaw('1 = 0');
+        }
+
+        // Récupérer tous les IDs des attribute_values avec date < $date
+        $expiredProductIds = \App\Models\AttributeValue::where('attribute_id', $attribute->id)
+            ->where('attributable_type', self::class)
+            ->get()
+            ->filter(function ($attrValue) use ($date) {
+                $data = unserialize($attrValue->getRawOriginal('value'));
+                $licenseDate = $data['value'] ?? null;
+                return $licenseDate && $licenseDate < $date;
+            })
+            ->pluck('attributable_id')
+            ->toArray();
+
+        // Si aucun produit ne correspond, retourner une query vide
+        if (empty($expiredProductIds)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        // Retourner seulement les produits qui ont l'attribut ET dont la date est expirée
+        return $query->whereIn('id', $expiredProductIds);
     }
 
     /**

@@ -11,7 +11,8 @@
         "kalnoy/nestedset": "^6.0",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
-        "leandrocfe/filament-apex-charts": "^4.0"
+        "leandrocfe/filament-apex-charts": "^4.0",
+        "lomkit/laravel-rest-api": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
