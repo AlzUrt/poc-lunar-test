@@ -36,6 +36,14 @@ class AttributeGroupSeeder extends Seeder
             'position' => 3,
         ]);
 
+        // Groupe "Logiciel" pour les produits digitaux
+        AttributeGroup::create([
+            'attributable_type' => 'product',
+            'name' => ['en' => 'Software', 'fr' => 'Logiciel'],
+            'handle' => 'logiciel',
+            'position' => 4,
+        ]);
+
         // Groupe "Caractéristiques" pour les catégories (attributs liés aux catégories)
         AttributeGroup::create([
             'attributable_type' => 'category',

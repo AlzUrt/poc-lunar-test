@@ -21,13 +21,20 @@ class Product extends Model
     use HasFactory;
 
     /**
+     * Get the morph name for the model.
+     */
+    public static function morphName(): string
+    {
+        return 'product';
+    }
+
+    /**
      * Define which attributes should be
      * fillable during mass assignment.
      *
      * @var array
      */
     protected $fillable = [
-        'attribute_data',
         'product_type_id',
         'status',
         'brand_id',
@@ -38,18 +45,14 @@ class Product extends Model
      *
      * @var array
      */
-    protected $attributes = [
-        'attribute_data' => '{}',
-    ];
+    protected $attributes = [];
 
     /**
      * The attributes that should be cast.
      *
      * @var array
      */
-    protected $casts = [
-        'attribute_data' => 'array',
-    ];
+    protected $casts = [];
 
     /**
      * Record's title
@@ -71,6 +74,14 @@ class Product extends Model
         return $this->belongsTo(ProductType::class);
     }
 
+    public function attributeValues(): MorphMany
+    {
+        return $this->morphMany(
+            \App\Models\AttributeValue::class,
+            'attributable'
+        );
+    }
+
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -83,6 +94,43 @@ class Product extends Model
     public function scopeStatus(Builder $query, string $status): Builder
     {
         return $query->whereStatus($status);
+    }
+
+    /**
+     * Get the value of a product attribute by its handle
+     */
+    public function getProductAttributeValue(string $handle): mixed
+    {
+        $attribute = \App\Models\Attribute::where('handle', $handle)
+            ->where('attribute_type', 'product')
+            ->first();
+
+        if (!$attribute) {
+            return null;
+        }
+
+        $attributeValue = $this->attributeValues()
+            ->where('attribute_id', $attribute->id)
+            ->first();
+
+        return $attributeValue ? $attributeValue->value : null;
+    }
+
+    /**
+     * Set the value of a product attribute by its handle
+     */
+    public function setProductAttributeValue(string $handle, mixed $value): void
+    {
+        $attribute = \App\Models\Attribute::where('handle', $handle)
+            ->where('attribute_type', 'product')
+            ->first();
+
+        if ($attribute) {
+            $this->attributeValues()->updateOrCreate(
+                ['attribute_id' => $attribute->id],
+                ['value' => $value]
+            );
+        }
     }
 
 }

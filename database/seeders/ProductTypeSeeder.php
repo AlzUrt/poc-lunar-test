@@ -38,12 +38,18 @@ class ProductTypeSeeder extends Seeder
             ->whereIn('handle', ['weight', 'dimensions'])
             ->pluck('id');
 
+        // Attributs spécifiques aux produits digitaux (date de fin de licence)
+        $digitalAttributes = Attribute::where('attribute_type', 'product')
+            ->whereIn('handle', ['date_fin_de_licence'])
+            ->pluck('id');
+
         // Stock: tous les attributs communs + attributs physiques
         $stockType->mappedAttributes()->attach($commonAttributes);
         $stockType->mappedAttributes()->attach($physicalAttributes);
 
-        // Digital: attributs communs uniquement (pas de poids/dimensions)
+        // Digital: attributs communs + attributs digitaux
         $digitalType->mappedAttributes()->attach($commonAttributes);
+        $digitalType->mappedAttributes()->attach($digitalAttributes);
 
         // Service: attributs communs uniquement
         $serviceType->mappedAttributes()->attach($commonAttributes);

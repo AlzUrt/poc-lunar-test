@@ -116,6 +116,26 @@ class AttributeSeeder extends Seeder
             ]);
         }
 
+        // Attributs du groupe "Logiciel"
+        $logicielGroup = AttributeGroup::where('handle', 'logiciel')->first();
+
+        if ($logicielGroup) {
+            Attribute::create([
+                'attribute_type' => 'product',
+                'attribute_group_id' => $logicielGroup->id,
+                'position' => 1,
+                'name' => ['en' => 'License End Date', 'fr' => 'Date de fin de licence'],
+                'description' => ['en' => 'End date of the software license', 'fr' => 'Date de fin de la licence logicielle'],
+                'handle' => 'date_fin_de_licence',
+                'section' => 'main',
+                'type' => 'Lunar\\FieldTypes\\Date',
+                'required' => false,
+                'default_value' => null,
+                'configuration' => [],
+                'system' => false,
+            ]);
+        }
+
         // Attributs pour les catégories
         $featuresGroup = AttributeGroup::where('handle', 'features')->first();
 
