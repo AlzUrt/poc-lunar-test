@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 
 
@@ -27,19 +28,9 @@ class Product extends Model
      * @var array
      */
     protected $fillable = [
-        'attribute_data',
         'product_type_id',
         'status',
         'brand_id',
-    ];
-
-    /**
-     * Default attribute values.
-     *
-     * @var array
-     */
-    protected $attributes = [
-        'attribute_data' => '{}',
     ];
 
     /**
@@ -47,9 +38,7 @@ class Product extends Model
      *
      * @var array
      */
-    protected $casts = [
-        'attribute_data' => 'array',
-    ];
+    protected $casts = [];
 
     /**
      * Record's title
@@ -79,6 +68,21 @@ class Product extends Model
         )->withPivot(['position'])->orderByPivot('position')->withTimestamps();
     }
 
+    public function attributes(): MorphToMany
+    {
+        return $this->morphToMany(
+            \App\Models\Attribute::class,
+            'attributable'
+        )->withPivot([
+            'value_text',
+            'value_boolean',
+            'value_date',
+            'value_datetime',
+            'value_integer',
+            'value_decimal',
+            'value_richtext',
+        ])->withTimestamps();
+    }
 
     public function scopeStatus(Builder $query, string $status): Builder
     {

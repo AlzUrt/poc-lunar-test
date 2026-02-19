@@ -23,10 +23,6 @@ class ProductFactory extends Factory
         return [
             'product_type_id' => ProductType::factory(),
             'status' => $this->faker->randomElement(['draft', 'published', 'archived']),
-            'attribute_data' => [
-                'name' => $this->faker->words(3, true),
-                'description' => $this->faker->sentence(),
-            ],
             'brand' => $this->faker->optional()->company(),
         ];
     }
